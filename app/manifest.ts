@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Lic. Mauro Gómez - Calculadora Nutricional',
-    short_name: 'Nutri Mauro',
+    name: 'PlanIA - Calculadora Nutricional | Lic. Mauro Gómez',
+    short_name: 'PlanIA',
     description: 'Calculadora de raciones inteligente y evaluación de planes alimentarios para pacientes.',
     start_url: '/dashboard',
     display: 'standalone',

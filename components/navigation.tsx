@@ -54,16 +54,19 @@ function NavigationInner() {
       {/* Header superior con logo 30% más grande */}
       <header className="sticky top-0 z-40 bg-brand-navy text-white border-b-2 border-brand-gold/40 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[4.75rem] md:h-24 flex items-center justify-between">
-          <Link href="/dashboard" className="flex items-center hover:opacity-95 transition-opacity py-1">
-            <div className="relative h-14 w-48 md:h-20 md:w-72">
+          <Link href="/dashboard" className="flex flex-col items-center justify-center hover:opacity-95 transition-opacity py-1 leading-none">
+            <div className="relative h-7 w-11 md:h-9 md:w-14">
               <Image
-                src="/logos/Logo byr_vertical.svg"
-                alt="Lic. Mauro Gómez - Nutricionista"
+                src="/logos/plania-apple-red.svg"
+                alt="PlanIA"
                 fill
-                className="object-contain object-left"
+                className="object-contain"
                 priority
               />
             </div>
+            <span className="font-heading font-extrabold text-white text-lg md:text-2xl tracking-tight leading-none mt-0.5">
+              PlanIA
+            </span>
           </Link>
 
           {/* Navegación Desktop */}

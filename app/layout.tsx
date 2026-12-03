@@ -27,13 +27,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Lic. Mauro Gómez - Calculadora de Raciones Nutricionales",
-  description: "Calculadora de raciones inteligente y evaluación de planes alimentarios para pacientes.",
-  applicationName: "Nutri Mauro",
+  title: "PlanIA — Calculadora Nutricional | Lic. Mauro Gómez",
+  description: "PlanIA: calculadora de raciones inteligente y evaluación de planes alimentarios para pacientes.",
+  applicationName: "PlanIA",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Nutri Mauro",
+    title: "PlanIA",
   },
   icons: {
     icon: [
