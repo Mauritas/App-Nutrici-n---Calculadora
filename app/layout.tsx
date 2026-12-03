@@ -23,13 +23,26 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
+  themeColor: "#0C1C30",
 };
 
 export const metadata: Metadata = {
   title: "Lic. Mauro Gómez - Calculadora de Raciones Nutricionales",
   description: "Calculadora de raciones inteligente y evaluación de planes alimentarios para pacientes.",
+  applicationName: "Nutri Mauro",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Nutri Mauro",
+  },
   icons: {
-    icon: "/logos/Logo_Isotipo.png",
+    icon: [
+      { url: "/logos/ISOTIPO.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
