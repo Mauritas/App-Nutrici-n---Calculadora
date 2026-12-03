@@ -1,0 +1,348 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #F9F5F0;
+  --foreground: #0B192C;
+  --brand-navy: #0B192C;
+  --brand-cream: #F9F5F0;
+  --brand-red: #D44D48;
+  --brand-gold: #CCA266;
+  --brand-sage: #E2E8D1;
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    color: var(--foreground);
+    background-color: var(--background);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-montserrat), sans-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes backdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popoverEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes logoFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.04);
+  }
+}
+
+@keyframes loaderBar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes dotPop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@layer components {
+  /* === CARDS / CAJAS UNIFICADAS (inspirado en Gautammsharma/wicked-cobra-3 + paleta Mauro Gómez) === */
+  .ui-card,
+  .card-uiverse-static {
+    background-color: #ffffff;
+    border: 2px solid var(--brand-navy);
+    border-radius: 1.25rem;
+    box-shadow: 4px 4px 0px var(--brand-navy);
+    transition: transform 200ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo), border-color 200ms ease;
+  }
+
+  .ui-card-interactive,
+  .card-uiverse {
+    background-color: #ffffff;
+    border: 2px solid var(--brand-navy);
+    border-radius: 1.25rem;
+    box-shadow: 4px 4px 0px var(--brand-navy);
+    transition: transform 180ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo), border-color 180ms ease;
+  }
+
+  .ui-card-interactive:hover,
+  .card-uiverse:hover {
+    border-color: var(--brand-red);
+    box-shadow: 6px 6px 0px var(--brand-red);
+    transform: translate(-2px, -2px);
+  }
+
+  .ui-card-interactive:active,
+  .card-uiverse:active {
+    box-shadow: 1px 1px 0px var(--brand-navy);
+    transform: translate(2px, 2px);
+  }
+
+  .ui-card-navy,
+  .card-uiverse-dark {
+    background-color: var(--brand-navy);
+    color: #ffffff;
+    border: 2px solid var(--brand-navy);
+    border-radius: 1.5rem;
+    box-shadow: 5px 5px 0px var(--brand-gold);
+    transition: transform 200ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo);
+  }
+
+  .ui-card-soft {
+    background-color: #FBF8F4;
+    border: 1.5px solid rgba(11, 25, 44, 0.16);
+    border-radius: 1rem;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  /* === BOTONES 3D TÁCTILES UNIFICADOS (inspirado en Voxybuns/lucky-fireant-71) === */
+  .ui-btn,
+  .btn-uiverse {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-montserrat), sans-serif;
+    font-weight: 700;
+    border: 2px solid var(--brand-navy);
+    border-radius: 0.85rem;
+    box-shadow: 0 4px 0 var(--brand-navy);
+    transform: translateY(-2px);
+    transition: transform 120ms var(--ease-out-expo), box-shadow 120ms var(--ease-out-expo), background-color 160ms ease, color 160ms ease;
+    cursor: pointer;
+  }
+
+  .ui-btn:hover:not(:disabled),
+  .btn-uiverse:hover:not(:disabled) {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 0 var(--brand-navy);
+  }
+
+  .ui-btn:active:not(:disabled),
+  .btn-uiverse:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 0px 0 var(--brand-navy);
+  }
+
+  .ui-btn:disabled,
+  .btn-uiverse:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: translateY(0);
+    box-shadow: 0 2px 0 var(--brand-navy);
+  }
+
+  .ui-btn-red,
+  .btn-uiverse-primary {
+    background-color: var(--brand-red);
+    color: #ffffff;
+  }
+
+  .ui-btn-red:hover:not(:disabled),
+  .btn-uiverse-primary:hover:not(:disabled) {
+    background-color: #c2413c;
+  }
+
+  .ui-btn-navy,
+  .btn-uiverse-navy {
+    background-color: var(--brand-navy);
+    color: #ffffff;
+    border-color: var(--brand-navy);
+    box-shadow: 0 4px 0 var(--brand-gold);
+  }
+
+  .ui-btn-navy:hover:not(:disabled),
+  .btn-uiverse-navy:hover:not(:disabled) {
+    box-shadow: 0 6px 0 var(--brand-gold);
+  }
+
+  .ui-btn-navy:active:not(:disabled),
+  .btn-uiverse-navy:active:not(:disabled) {
+    box-shadow: 0 0px 0 var(--brand-gold);
+  }
+
+  .ui-btn-cream,
+  .btn-uiverse-cream {
+    background-color: #ffffff;
+    color: var(--brand-navy);
+  }
+
+  .ui-btn-cream:hover:not(:disabled),
+  .btn-uiverse-cream:hover:not(:disabled) {
+    background-color: var(--brand-cream);
+  }
+
+  /* === INPUTS UNIFICADOS (inspirado en alexruix/slippery-frog-10 + paleta Mauro Gómez) === */
+  .ui-input,
+  .input-uiverse {
+    border: 2px solid rgba(11, 25, 44, 0.16);
+    border-radius: 0.85rem;
+    background-color: #F4EFE8;
+    color: var(--brand-navy);
+    outline: none;
+    transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms var(--ease-out-expo);
+  }
+
+  .ui-input::placeholder,
+  .input-uiverse::placeholder {
+    color: rgba(11, 25, 44, 0.42);
+  }
+
+  .ui-input:hover,
+  .input-uiverse:hover {
+    border-color: rgba(212, 77, 72, 0.45);
+    background-color: #ffffff;
+  }
+
+  .ui-input:focus,
+  .input-uiverse:focus {
+    outline: none;
+    border-color: var(--brand-red);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(212, 77, 72, 0.14);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 340ms var(--ease-out-expo) both;
+  }
+
+  .animate-page-enter {
+    animation: pageEnter 280ms var(--ease-out-expo) both;
+  }
+
+  .animate-modal-enter {
+    animation: modalEnter 220ms var(--ease-out-expo) both;
+  }
+
+  .animate-backdrop {
+    animation: backdropFade 180ms ease-out both;
+  }
+
+  .animate-popover {
+    animation: popoverEnter 180ms var(--ease-out-expo) both;
+  }
+
+  .animate-logo-float {
+    animation: logoFloat 1.6s ease-in-out infinite;
+  }
+
+  .animate-loader-bar {
+    animation: loaderBar 1.15s var(--ease-out-expo) infinite;
+  }
+
+  .animate-dot-pop {
+    animation: dotPop 220ms var(--ease-out-expo) both;
+  }
+
+  .btn-tactile {
+    transition: transform 140ms var(--ease-out-expo), background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .btn-tactile:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, rgba(11, 25, 44, 0.05) 25%, rgba(204, 162, 102, 0.16) 50%, rgba(11, 25, 44, 0.05) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .animate-page-enter,
+  .animate-modal-enter,
+  .animate-backdrop,
+  .animate-popover,
+  .animate-logo-float,
+  .animate-loader-bar,
+  .animate-dot-pop,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+  .ui-btn,
+  .ui-card-interactive,
+  .btn-tactile {
+    transform: none !important;
+  }
+}
