@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/logos/ISOTIPO.svg", type: "image/svg+xml" },
+      { url: "/logos/app-icon-apple.svg", type: "image/svg+xml" },
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
     apple: [
