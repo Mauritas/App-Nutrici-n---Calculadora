@@ -1,6 +1,7 @@
 'use server';
 
 import { auth, currentUser } from '@clerk/nextjs/server';
+import { revalidatePath } from 'next/cache';
 import { getDb, mapProfile } from '@/lib/db';
 import { Profile } from '@/types/nutrition';
 
@@ -70,6 +71,43 @@ export async function updateProfilePlan(input: {
     WHERE id = ${userId}
     RETURNING *
   `;
+
+  return mapProfile(updated[0]);
+}
+
+export async function updateMealSchedule(input: {
+  has_desayuno: boolean;
+  has_merienda: boolean;
+  colaciones_count: number;
+}): Promise<Profile> {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error('No autorizado.');
+  }
+
+  await getOrCreateProfile();
+
+  const hasDesayuno = Boolean(input.has_desayuno);
+  const hasMerienda = Boolean(input.has_merienda);
+  const colacionesCount = Number.isFinite(Number(input.colaciones_count))
+    ? Math.max(0, Math.min(2, Math.round(Number(input.colaciones_count))))
+    : 1;
+
+  const sql = getDb();
+  const updated = await sql`
+    UPDATE public.profiles
+    SET
+      has_desayuno = ${hasDesayuno},
+      has_merienda = ${hasMerienda},
+      colaciones_count = ${colacionesCount},
+      updated_at = NOW()
+    WHERE id = ${userId}
+    RETURNING *
+  `;
+
+  revalidatePath('/dashboard');
+  revalidatePath('/calculator');
+  revalidatePath('/recipes');
 
   return mapProfile(updated[0]);
 }

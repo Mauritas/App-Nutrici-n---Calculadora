@@ -26,6 +26,10 @@ ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS target_water_ml INTEGER NOT
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS plan_allergies TEXT;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS plan_dislikes TEXT;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS plan_objective TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS plan_pathologies TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS has_desayuno BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS has_merienda BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS colaciones_count INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS plan_uploaded_at TIMESTAMPTZ;
 
 -- 1b. Registro Diario de Hidratación por Paciente

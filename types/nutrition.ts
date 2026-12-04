@@ -9,6 +9,10 @@ export interface Profile {
   plan_allergies?: string | null;
   plan_dislikes?: string | null;
   plan_objective?: string | null;
+  plan_pathologies?: string | null;
+  has_desayuno?: boolean;
+  has_merienda?: boolean;
+  colaciones_count?: number;
   plan_uploaded_at?: string | null;
   created_at?: string;
   updated_at?: string;

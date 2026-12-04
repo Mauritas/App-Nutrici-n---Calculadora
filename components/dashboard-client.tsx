@@ -2,8 +2,8 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { Profile, WaterLog } from '@/types/nutrition';
-import { MEAL_DISTRIBUTION } from '@/lib/nutrition/calculator';
+import { MealType, Profile, WaterLog } from '@/types/nutrition';
+import { getAdaptiveMealRatios } from '@/lib/nutrition/calculator';
 import WaterTracker from '@/components/water-tracker';
 import {
   Calculator,
@@ -21,8 +21,10 @@ import {
   CheckCircle2,
   AlertCircle,
   ShieldAlert,
+  Stethoscope,
 } from 'lucide-react';
 import { importPlanPdf } from '@/app/actions/import-plan-pdf';
+import { updateMealSchedule } from '@/app/actions/profile';
 
 interface DashboardClientProps {
   initialProfile: Profile | null;
@@ -32,9 +34,31 @@ interface DashboardClientProps {
 export default function DashboardClient({ initialProfile, initialWaterLog }: DashboardClientProps) {
   const [profile, setProfile] = useState<Profile | null>(initialProfile);
   const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [savingMeals, setSavingMeals] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
+
+  const hasDesayuno = profile?.has_desayuno ?? true;
+  const hasMerienda = profile?.has_merienda ?? true;
+  const colacionesCount = profile?.colaciones_count ?? 1;
+
+  const handleMealScheduleChange = async (next: {
+    has_desayuno: boolean;
+    has_merienda: boolean;
+    colaciones_count: number;
+  }) => {
+    setSavingMeals(true);
+    setProfile((prev) => (prev ? { ...prev, ...next } : prev));
+    try {
+      const updated = await updateMealSchedule(next);
+      setProfile(updated);
+    } catch (err) {
+      console.error('Error actualizando comidas:', err);
+    } finally {
+      setSavingMeals(false);
+    }
+  };
 
   const handlePlanPdfSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -98,8 +122,14 @@ export default function DashboardClient({ initialProfile, initialWaterLog }: Das
               ? profile.plan_objective
               : 'Bienvenido a tu calculadora de raciones. Carga tu Plan Alimentario en PDF para sincronizar automáticamente tus metas diarias.'}
           </p>
-          {(profile?.plan_allergies || profile?.plan_dislikes) && (
+          {(profile?.plan_allergies || profile?.plan_dislikes || profile?.plan_pathologies) && (
             <div className="flex flex-wrap gap-2 mt-1">
+              {profile?.plan_pathologies && (
+                <div className="inline-flex items-center space-x-1.5 bg-brand-gold/20 border border-brand-gold/50 text-amber-100 px-3 py-1 rounded-full text-xs font-semibold">
+                  <Stethoscope className="w-3.5 h-3.5 text-brand-gold shrink-0" />
+                  <span>Patología / Antec.: {profile.plan_pathologies}</span>
+                </div>
+              )}
               {profile?.plan_allergies && (
                 <div className="inline-flex items-center space-x-1.5 bg-brand-red/25 border border-brand-red/50 text-rose-100 px-3 py-1 rounded-full text-xs font-semibold">
                   <ShieldAlert className="w-3.5 h-3.5 text-rose-300 shrink-0" />
@@ -268,38 +298,135 @@ export default function DashboardClient({ initialProfile, initialWaterLog }: Das
         </div>
 
         {/* Distribución por Momentos del Día (Kcal + Proteína) */}
-        <div className="lg:col-span-6 card-uiverse-static p-6 space-y-6">
-          <div>
-            <h3 className="font-heading text-lg font-bold text-brand-navy">Distribución por Momentos del Día</h3>
-            <p className="text-xs text-brand-navy/60">Presupuesto calórico y proteico sugerido por comida</p>
+        <div className="lg:col-span-6 card-uiverse-static p-6 space-y-5">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h3 className="font-heading text-lg font-bold text-brand-navy">Distribución por Momentos del Día</h3>
+              <p className="text-xs text-brand-navy/60">
+                Elige cuántas comidas realizas al día para adaptar tus metas por plato
+              </p>
+            </div>
+            {savingMeals && <Loader2 className="w-4 h-4 animate-spin text-brand-navy/50 shrink-0 mt-1" />}
+          </div>
+
+          {/* Selector adaptativo de comidas (mín. Almuerzo y Cena; máx. 4 principales + 2 colaciones) */}
+          <div className="p-3.5 bg-brand-cream/70 rounded-2xl border border-brand-navy/10 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                disabled={savingMeals}
+                onClick={() =>
+                  handleMealScheduleChange({
+                    has_desayuno: !hasDesayuno,
+                    has_merienda: hasMerienda,
+                    colaciones_count: colacionesCount,
+                  })
+                }
+                className={`px-2.5 py-1 rounded-lg text-xs font-heading font-bold border transition-colors ${
+                  hasDesayuno
+                    ? 'bg-brand-navy text-white border-brand-navy'
+                    : 'bg-white text-brand-navy/55 border-brand-navy/15 hover:border-brand-navy/40'
+                }`}
+              >
+                {hasDesayuno ? '✓ ' : '+ '}Desayuno
+              </button>
+
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-heading font-bold bg-brand-navy/10 text-brand-navy border border-brand-navy/15">
+                <Lock className="w-3 h-3 opacity-60" /> Almuerzo
+              </span>
+
+              <button
+                type="button"
+                disabled={savingMeals}
+                onClick={() =>
+                  handleMealScheduleChange({
+                    has_desayuno: hasDesayuno,
+                    has_merienda: !hasMerienda,
+                    colaciones_count: colacionesCount,
+                  })
+                }
+                className={`px-2.5 py-1 rounded-lg text-xs font-heading font-bold border transition-colors ${
+                  hasMerienda
+                    ? 'bg-brand-navy text-white border-brand-navy'
+                    : 'bg-white text-brand-navy/55 border-brand-navy/15 hover:border-brand-navy/40'
+                }`}
+              >
+                {hasMerienda ? '✓ ' : '+ '}Merienda
+              </button>
+
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-heading font-bold bg-brand-navy/10 text-brand-navy border border-brand-navy/15">
+                <Lock className="w-3 h-3 opacity-60" /> Cena
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between pt-1 border-t border-brand-navy/10">
+              <span className="text-[11px] font-heading font-semibold text-brand-navy/70">
+                Colaciones diarias:
+              </span>
+              <div className="inline-flex rounded-lg border border-brand-navy/15 bg-white p-0.5">
+                {[0, 1, 2].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    disabled={savingMeals}
+                    onClick={() =>
+                      handleMealScheduleChange({
+                        has_desayuno: hasDesayuno,
+                        has_merienda: hasMerienda,
+                        colaciones_count: n,
+                      })
+                    }
+                    className={`px-2.5 py-0.5 rounded-md text-xs font-heading font-bold transition-colors ${
+                      colacionesCount === n
+                        ? 'bg-brand-red text-white'
+                        : 'text-brand-navy/65 hover:text-brand-navy'
+                    }`}
+                  >
+                    {n === 0 ? 'Sin colación' : `${n}`}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="space-y-3">
-            {Object.entries(MEAL_DISTRIBUTION).map(([key, info]) => {
-              const targetKcalMeal = Math.round(targetKcal * info.targetRatio);
-              const targetProtMeal = Math.round(targetProtein * info.targetRatio);
-              return (
-                <div
-                  key={key}
-                  className="p-3.5 bg-brand-cream/55 rounded-2xl border border-brand-navy/10 flex items-center justify-between hover:border-brand-gold/60 transition-colors"
-                >
-                  <div>
-                    <span className="font-heading font-bold text-sm text-brand-navy capitalize">{key}</span>
-                    <span className="block text-[11px] text-brand-navy/60">
-                      Rango recomendado: {Math.round(info.minRatio * 100)}% - {Math.round(info.maxRatio * 100)}%
-                    </span>
-                  </div>
-                  <div className="text-right tabular-nums">
-                    <span className="font-heading font-extrabold text-sm text-brand-navy">
-                      {targetKcalMeal} kcal
-                    </span>
-                    <span className="block text-xs font-semibold text-emerald-700">
-                      {targetProtMeal} g proteína
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+            {(() => {
+              const ratios = getAdaptiveMealRatios(profile);
+              const orderedMeals: MealType[] = ['desayuno', 'almuerzo', 'merienda', 'cena', 'colación'];
+              return orderedMeals
+                .filter((meal) => ratios[meal] > 0)
+                .map((meal) => {
+                  const ratio = ratios[meal];
+                  const targetKcalMeal = Math.round(targetKcal * ratio);
+                  const targetProtMeal = Math.round(targetProtein * ratio);
+                  const pct = Math.round(ratio * 100);
+                  const label =
+                    meal === 'colación' && colacionesCount === 2 ? 'Colación (×2, c/u)' : meal;
+                  return (
+                    <div
+                      key={meal}
+                      className="p-3.5 bg-brand-cream/55 rounded-2xl border border-brand-navy/10 flex items-center justify-between hover:border-brand-gold/60 transition-colors"
+                    >
+                      <div>
+                        <span className="font-heading font-bold text-sm text-brand-navy capitalize">
+                          {label}
+                        </span>
+                        <span className="block text-[11px] text-brand-navy/60">
+                          {pct}% del objetivo diario
+                        </span>
+                      </div>
+                      <div className="text-right tabular-nums">
+                        <span className="font-heading font-extrabold text-sm text-brand-navy">
+                          {targetKcalMeal} kcal
+                        </span>
+                        <span className="block text-xs font-semibold text-emerald-700">
+                          {targetProtMeal} g proteína
+                        </span>
+                      </div>
+                    </div>
+                  );
+                });
+            })()}
           </div>
         </div>
       </div>

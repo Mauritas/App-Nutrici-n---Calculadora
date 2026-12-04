@@ -18,6 +18,8 @@ export interface ImportPlanResult {
     target_fats_g: number;
     target_water_ml: number;
     plan_allergies: string | null;
+    plan_dislikes: string | null;
+    plan_pathologies: string | null;
     plan_objective: string | null;
   };
 }
@@ -110,6 +112,19 @@ function parsePlanTextDeterministic(fullText: string) {
     : null;
   const dislikes = rawDislikes && !isEmptyVal(rawDislikes) ? rawDislikes : null;
 
+  // 6d. Patología / Antecedentes (Página 2: Datos del paciente)
+  const pathologyMatch = normalized.match(
+    /Patolog[ií]a(?:\s*\/\s*Antec\.?)?\s*:\s*([\s\S]+?)(?=\n\s*(?:Medicaci[oó]n|Talla|Peso\s+actual|IMC|%\s*grasa|%\s*musculo|Cc\s*:|An[aá]lisis|Datos\s+alimentarios)|$)/i
+  );
+  const rawPathology = pathologyMatch
+    ? pathologyMatch[1]
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^[\s•·\-*]+/, '').trim())
+        .filter(Boolean)
+        .join(', ')
+    : null;
+  const pathologies = rawPathology && !isEmptyVal(rawPathology) ? rawPathology : null;
+
   // 7. Objetivo principal completo (sin truncar a 2 líneas ni 220 caracteres)
   const objMatch = normalized.match(
     /Objetivo\s*:\s*([\s\S]+?)(?=\n\s*(?:Paciente\s*:|Plan\s+alimentario|M\.?P\.?|Datos\s+del\s+paciente|Caracter[ií]sticas)|$)/i
@@ -136,6 +151,7 @@ function parsePlanTextDeterministic(fullText: string) {
     target_water_ml: Math.min(8000, Math.max(500, Math.round(waterMl))),
     plan_allergies: allergies ? allergies.slice(0, 300) : null,
     plan_dislikes: dislikes ? dislikes.slice(0, 300) : null,
+    plan_pathologies: pathologies ? pathologies.slice(0, 300) : null,
     plan_objective: objective ? objective.slice(0, 400) : null,
   };
 }
@@ -218,6 +234,7 @@ export async function importPlanPdf(formData: FormData): Promise<ImportPlanResul
         target_water_ml = ${extracted.target_water_ml},
         plan_allergies = ${extracted.plan_allergies},
         plan_dislikes = ${extracted.plan_dislikes},
+        plan_pathologies = ${extracted.plan_pathologies},
         plan_objective = ${extracted.plan_objective},
         plan_uploaded_at = NOW(),
         updated_at = NOW()

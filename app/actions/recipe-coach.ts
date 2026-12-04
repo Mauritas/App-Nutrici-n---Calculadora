@@ -155,16 +155,17 @@ export async function askRecipeCoach(
     };
   }
 
-  // 3. Leer alergias y alimentos evitados SIEMPRE desde Neon (nunca confiar en el cliente)
+  // 3. Leer alergias, alimentos evitados y patologías SIEMPRE desde Neon (nunca confiar en el cliente)
   const sql = getDb();
   const profileRows = await sql`
-    SELECT plan_allergies, plan_dislikes
+    SELECT plan_allergies, plan_dislikes, plan_pathologies
     FROM public.profiles
     WHERE id = ${userId}
     LIMIT 1
   `;
   const serverAllergies = sanitizeShortText(profileRows[0]?.plan_allergies, 300);
   const serverDislikes = sanitizeShortText(profileRows[0]?.plan_dislikes, 300);
+  const serverPathologies = sanitizeShortText(profileRows[0]?.plan_pathologies, 300);
 
   const safeTitle = sanitizeShortText(context?.title, 100) || 'Sin título';
   const safeMealType = sanitizeShortText(context?.mealType, 40) || 'Comida';
@@ -235,6 +236,7 @@ ${ingredientsList}
 - DIRECTIVA ESTRATÉGICA: ${strategicGuidance}
 ${serverAllergies ? `- ALERGIAS / INTOLERANCIAS DEL PACIENTE (PROHIBIDO ESTRICTAMENTE): ${serverAllergies}. Jamás sugieras estos alimentos ni sus derivados (ej: si es lactosa, no sugieras leche/yogur/queso común; solo versiones explícitamente deslactosadas o sin lácteos).` : ''}
 ${serverDislikes ? `- ALIMENTOS NO TOLERADOS O EVITADOS POR EL PACIENTE: ${serverDislikes}. Evita recomendar estos alimentos.` : ''}
+${serverPathologies ? `- PATOLOGÍAS / ANTECEDENTES CLÍNICOS DEL PACIENTE: ${serverPathologies}. Ten muy en cuenta estas condiciones al sugerir ingredientes y emite advertencias culinarias prudentes cuando corresponda (ej: índice glucémico/azúcares en diabetes o glucemia límite, sodio en hipertensión, exceso de grasas saturadas/frituras en colecistectomía). NUNCA diagnostiques ni modifiques medicación: ante cualquier duda clínica recuerda consultar con el Lic. Mauro Gómez.` : ''}
 
 REGLAS ESTRICTAS DE SEGURIDAD, COHERENCIA CULINARIA Y ALCANCE (NO NEGOCIABLES):
 1. SOLO respondes preguntas sobre: ajustar ingredientes, fortificar proteínas/fibra, controlar calorías, reemplazos culinarios y preparación de la receta del paciente.

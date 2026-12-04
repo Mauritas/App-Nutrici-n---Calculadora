@@ -144,6 +144,35 @@ export const MEAL_DISTRIBUTION: Record<MealType, { targetRatio: number; minRatio
 };
 
 /**
+ * Calcula los porcentajes adaptativos según la cantidad de comidas elegidas por el paciente
+ * (mínimo 2 principales: Almuerzo y Cena; opcionales: Desayuno, Merienda y 0, 1 o 2 Colaciones).
+ */
+export function getAdaptiveMealRatios(profile?: Profile | null): Record<MealType, number> {
+  const hasDesayuno = profile?.has_desayuno ?? true;
+  const hasMerienda = profile?.has_merienda ?? true;
+  const colaciones = Math.max(0, Math.min(2, Math.round(profile?.colaciones_count ?? 1)));
+
+  const base = {
+    desayuno: hasDesayuno ? 0.225 : 0,
+    almuerzo: 0.325,
+    merienda: hasMerienda ? 0.125 : 0,
+    cena: 0.225,
+    colación: colaciones > 0 ? 0.10 : 0,
+  };
+
+  const totalWeight =
+    base.desayuno + base.almuerzo + base.merienda + base.cena + colaciones * 0.10;
+
+  return {
+    desayuno: base.desayuno > 0 ? base.desayuno / totalWeight : 0,
+    almuerzo: base.almuerzo / totalWeight,
+    merienda: base.merienda > 0 ? base.merienda / totalWeight : 0,
+    cena: base.cena / totalWeight,
+    colación: base.colación > 0 ? base.colación / totalWeight : 0,
+  };
+}
+
+/**
  * Evalúa si una porción se adecua al presupuesto calórico y proteico del momento del día.
  */
 export function evaluateMealAdequacy(
@@ -154,9 +183,13 @@ export function evaluateMealAdequacy(
 ): MealAdequacy {
   const targetDailyKcal = profile?.target_kcal || 2000;
   const targetDailyProtein = profile?.target_protein_g || 100;
-  const distribution = MEAL_DISTRIBUTION[mealType] || MEAL_DISTRIBUTION.almuerzo;
+  const adaptiveRatios = getAdaptiveMealRatios(profile);
+  const ratio =
+    adaptiveRatios[mealType] > 0
+      ? adaptiveRatios[mealType]
+      : (MEAL_DISTRIBUTION[mealType] || MEAL_DISTRIBUTION.almuerzo).targetRatio;
 
-  const targetKcalMeal = roundToTwoDecimals(targetDailyKcal * distribution.targetRatio);
+  const targetKcalMeal = roundToTwoDecimals(targetDailyKcal * ratio);
   const percentage = targetKcalMeal > 0 ? roundToTwoDecimals((actualKcalServing / targetKcalMeal) * 100) : 0;
 
   let kcalStatus: 'optimal' | 'moderate' | 'deviated' = 'deviated';
@@ -166,7 +199,7 @@ export function evaluateMealAdequacy(
     kcalStatus = 'moderate';
   }
 
-  const targetProteinMeal = roundToTwoDecimals(targetDailyProtein * distribution.targetRatio);
+  const targetProteinMeal = roundToTwoDecimals(targetDailyProtein * ratio);
   const proteinPercentage =
     targetProteinMeal > 0 ? roundToTwoDecimals((actualProteinServing / targetProteinMeal) * 100) : 0;
 
